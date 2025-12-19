@@ -1,175 +1,108 @@
-# YingMusic-SVC: Real-World Robust Zero-Shot Singing Voice Conversion with Flow-GRPO and Singing-Specific Inductive Biases
-
----
-
-<div align="center">
-
-[![Paper](https://img.shields.io/badge/Paper-YingMusic--SVC-blue)](https://arxiv.org/abs/2512.04793)
-[![Hugging Face](https://img.shields.io/badge/🤗%20HuggingFace-YingMusic--SVC-yellow)](https://huggingface.co/GiantAILab/YingMusic-SVC)
-[![ModelScope](https://img.shields.io/badge/🔮%20ModelScope-YingMusic--SVC-purple)](https://www.modelscope.cn/models/giantailab/YingMusic-SVC/)
-[![Demo Page](https://img.shields.io/badge/🎧%20Demo%20Page-YingMusic--SVC-brightgreen)](https://giantailab.github.io/YingMusic-SVC)
+# ComfyUI_YingMusic-SVC
+----
+This project is based on the code from https://github.com/yourusername/ComfyUI_YingMusic-SVC.git.
+It has been adapted into a ComfyUI custom node and is intended for use within ComfyUI workflows.
 
 
-
-[//]: # ([![Hugging Face]&#40;https://img.shields.io/badge/Demo-YingMusic--SVC-green&#41;]&#40;&#41;)
-
-</div>
-
----
-
-## Overview ✨
-
-<p align="center">
-  <img src="figs/head.jpeg" width="720" alt="pipeline">
-</p>
-
-Singing voice conversion (SVC) aims to render the target singer’s timbre while preserving melody and lyrics. However, existing zero-shot SVC systems remain fragile in real songs due to harmony interference, F0 errors, and the lack of inductive biases for singing.
-We propose **YingMusic-SVC**, a robust zero-shot framework that unifies continuous pre-training, robust supervised fine-tuning, and Flow-GRPO reinforcement learning. Our model introduces a singing-trained RVC timbre shifter for timbre–content disentanglement, an F0-aware timbre adaptor for dynamic vocal expression, and an energy-balanced rectified flow matching loss to enhance high-frequency fidelity.
-Experiments on a graded multi-track benchmark show that YingMusic-SVC achieves consistent improvements over strong open-source baselines in timbre similarity, intelligibility, and perceptual naturalness—especially under accompanied and harmony-contaminated conditions—demonstrating its effectiveness for real-world SVC deployment.
-
-### 🔧 Key Features  
-- **Three‑Stage Training Pipeline**  
-  - **CPT**: Continuous Pre-Training with singing‑trained modules  
-  - **SFT**: Robust Supervised Fine-Tuning with *F0 perturbation* & *harmony augmentation*  
-  - **RL (Flow‑GRPO)**: Multi-reward reinforcement learning for perceptual quality  
-
-- **Singing-Specific Inductive Biases**  
-  - 🎼 **RVC-based Timbre Shifter** (trained on 120 singers)  
-  - 🎚️ **F0‑Aware Fine-Grained Timbre Adaptor**  
-  - 🔊 **Energy-balanced Flow Matching Loss** (enhanced high-frequency details)
-
----
-
-
-<p align="center">
-  <img src="figs/svc_main.jpg" width="720" alt="pipeline">
-</p>
-
----
-
-## News & Updates 🗞️
-- **2025-11-26**: Released our accompany separator inference CLI and model ckpt
-- **2025-11-26**: Released gradio app for easy try    
-- **2025-11-25**: Released technical report
-- **2025-11-25**: Initial YingMusic-SVC inference CLI  
-- **2025-11-25**: Released model checkpoint  
-- **2025-11-25**: Released multi-track benchmark
-
----
-
-## Installation 🛠️
-
+#### ch01. Installation
+1. Clone the repository into the ComfyUI custom_nodes directory:
 ```bash
-git clone https://github.com/GiantAILab/YingMusic-SVC.git
-cd YingMusic-SVC
+cd /path/to/ComfyUI
+git clone https://github.com/yourusername/ComfyUI_YingMusic-SVC custom_nodes/ComfyUI_YingMusic-SVC
 
-conda create -n ymsvc python=3.10
-conda activate ymsvc
+# cd custom_nodes/ComfyUI_YingMusic-SVC
+# git mv requirements.txt requirements.txt.bk
+# git mv README.md README.md.bk
+# awk -F "[ =]" '$1=="torch" || $1=="torchvision" || $1=="torchaudio"{next} {print $1}' requirements.txt.bk > requirements.txt
+# ls -1 README.md __init__.py modules/__init__.py modules/campplus/__init__.py nodes.py
+```
+
+2. Install dependencies in the ComfyUI environment
+```bash
+cd custom_nodes/ComfyUI_YingMusic-SVC
 pip install -r requirements.txt
 
-# install ffmpeg & sox
-sudo apt update
-sudo apt install -y sox libsox-fmt-all
-sudo apt install -y ffmpeg
+conda install -c conda-forge -y sox     # conda
+# sudo apt install -y sox libsox-fmt-all # debian / venv
+```
+Note: libsox is required for audio I/O and resampling via torchaudio.
+
+3. Download model checkpoints and configuration files
+- Download YingMusic-SVC-full.pt to: ComfyUI/models/checkpoints/
+- Download link: https://huggingface.co/GiantAILab/YingMusic-SVC
+- Copy the configuration file to models/configs(the filename must be converted to lowercase):
+```
+cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml \
+  models/configs/yingmusic-svc.yaml
 ```
 
----
 
-## Quick Start 🚀
+#### ch02. Usage
+1. Loading the Model
+- Add a `YingMusicSVC: Load Models` node to your workflow
+- Select the model checkpoint and config file from the dropdown menus
+- Choose the device (cuda or cpu)
+- Connect the output to the `YingMusicSVC: Voice Convert` node
 
-### 1. **accompany separation**
+2. Performing Voice Conversion
+- Add a `YingMusicSVC: Voice Convert` node
+- Connect the model output from the loader node
+- Connect the source audio
+- Connect the target audio
+- Connect the accompany audio
+- Adjust parameters as needed:
+  - diffusion_steps: Number of diffusion steps (higher = better quality but slower). Typical range: 20–60.
+  - inference_cfg_rate: Classifier-free guidance rate. Controls how strongly the model follows the reference (target) timbre/style versus the source content.
+    - Lower: more “source-like” / less reference influence
+    - Higher: more “target-like” / stronger reference influence
+    - Typical: 0.5–1.0.
+  - f0_condition: Enable/disable pitch (F0) conditioning.
+    - True: better pitch accuracy / singing & expressive speech usually improves
+    - False: can sound smoother for some speech, but pitch may drift
+  - semi_tone_shift: Shift the output pitch in semitones.
+    - Positive = higher pitch, negative = lower pitch
+    - 0 (or None): no manual shift (uses adaptive/auto pitch adjustment if enabled in your pipeline)
+  - vocal_gain: Gain applied to the converted vocal before mixing with accompaniment.
+    - 1.0 = unchanged
+    - Increase to make vocal louder in the final mix (e.g. 1.2–1.8)
+  - accompany_gain: Gain applied to accompaniment before mixing.
+    - 1.0 = unchanged
+    - Decrease to duck the backing track (e.g. 0.6–0.9) so vocals sit on top
+  - save_debug_wav: Save intermediate/final WAV files to the ComfyUI output folder for debugging.
+    - False: no files written, output only flows through the graph
+    - True: writes a timestamped WAV (and optionally an additional mixed/accompany version, if you kept that logic)
+  - fp16: Use half precision (float16) inference to reduce VRAM and speed up on NVIDIA GPUs.
+    - Recommended True on CUDA GPUs
+    - Automatically should be forced to False on CPU (fp16 typically doesn’t help and may break)
+
+3. Debug
+- 如果 "YingMusicSVC: Voice Convert" 节点设置 save_debug_wav=true, 则相关音频文件保存到 
+output/YingMusicSVC/ 目录, 示例 mixed_-12.00.1766129821.wav(mixed_{pitch_shift}.{ts}.wav), 
+accompany.1766129821.wav, vc_-12.00.1766129821.wav
 
 
-```bash
-
-cd accom_separation
-bash infer.sh
-
+#### ch03. Example Workflow
+```
+[Audio Loader] --> [YingMusicSVCConvert] --> [Audio Output]
+                     ^
+                     |
+[Audio Loader] ------+
+                     |
+[YingMusicSVCLoader]+
 ```
 
-### 2. **SVC Inference**
 
-```bash
-bash my_infer.sh
-```
-
-### 3. **Gradio APP**
-
-```bash
-python gradio_app.py
-```
----
-
-## Benchmark Datasets 📚
-
-We provide a **graded difficulty benchmark**, derived from 100+ multi-track studio songs:
-
-[🤗 Download](https://huggingface.co/datasets/GiantAILab/YingMusic-SVC_Difficulty-Graded_Benchmark)
-[🔮 Download](https://www.modelscope.cn/datasets/giantailab/YingMusic-SVC_Difficulty-Graded_Benchmark)
-
-| Level | Description |
-|-------|-------------|
-| **GT Leading** | Clean studio lead vocals |
-| **Mix Vocal** | Lead + harmony contamination |
-| **Ours Leading** | Extracted via our Band RoFormer separator |
+#### ch04. Notes
+- The model requires significant GPU memory for inference
+- For best results, use high-quality input audio
+- The reference audio should be clean speech without background noise
 
 
----
-
-## Pretrained Models 🧪
-
-| Model              | Description                     | Link |
-|--------------------|--------------------------------|------|
-| **YingMusic-SVC-full** | RL-enhanced final model         | [![Hugging Face](https://img.shields.io/badge/🤗%20HuggingFace-YingMusic--SVC--Full-yellow)](https://huggingface.co/GiantAILab/YingMusic-SVC/blob/main/YingMusic-SVC-full.pt) |
-| **our BR separator** | Our accompany separation model | [![Hugging Face](https://img.shields.io/badge/🤗%20HuggingFace-BR--separator-yellow)](https://huggingface.co/GiantAILab/YingMusic-SVC/blob/main/bs_roformer.ckpt) |
+#### ch05. Troubleshooting
+- If you encounter CUDA out of memory errors, try reducing the batch size or using a smaller model
+- Make sure all required model files are downloaded and in the correct locations
+- Check the ComfyUI console for error messages
 
 
----
-
-## Development Roadmap & TODO 🗺️
-- [x] our stem-separator inference CLI & model ckpt
-- [x] develop gradio app for YingMusic-SVC
-- [ ] benchmark one-click eval script
-
----
-
-## Acknowledgements 🙏  
-
-This project is built upon:
-
-- [Seed-VC](https://github.com/Plachtaa/seed-vc)
-
-[//]: # (- BigVGAN Vocoder  )
-
-[//]: # ()
-[//]: # (---)
-
-[//]: # ()
-[//]: # ()
-
-
-## Star 🌟 History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=GiantAILab/YingMusic-SVC&type=date&legend=top-left)](https://www.star-history.com/#GiantAILab/YingMusic-SVC&type=date&legend=top-left)
-
-
-## Citation 🧾
-
-
-If you use YingMusic‑SVC for research, please cite:
-
-```
-
-@article{chen2025yingmusicsvc,
-  title={YingMusic-SVC: Real-World Robust Zero-Shot Singing Voice Conversion with Flow-GRPO and Singing-Specific Inductive Biases},
-  author={Chen, Gongyu and Zhang, Xiaoyu and Weng, Zhenqiang and Zheng, Junjie and Shen, Da and Ding, Chaofan and Zhang, Wei-Qiang and Chen, Zihao},
-  journal={arXiv preprint arXiv:2512.04793},
-  year={2025}
-}
-
-```
-
----
-
-## License 📝  
-Our code is released under MIT License.
+#### ch06. License
+This project is licensed under the same terms as the original YingMusic-SVC model.
