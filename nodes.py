@@ -231,8 +231,8 @@ def load_models_api(checkpoint_path, config_path, device, fp16: bool):
 # ---------------------------------------------------------------------
 @torch.no_grad()
 def run_vc(
-    source_audio_dict,
-    target_audio_dict,
+    input_vocals_dict,
+    ref_vocals_dict,
     model_bundle,
     device,
     diffusion_steps=30,
@@ -256,8 +256,8 @@ def run_vc(
     overlap_wave_len = overlap_frame_len * hop_length
 
     # source/target -> mono waves
-    src_wf, src_sr = _audio_dict_to_mono_wave(source_audio_dict)
-    tgt_wf, tgt_sr = _audio_dict_to_mono_wave(target_audio_dict)
+    src_wf, src_sr = _audio_dict_to_mono_wave(input_vocals_dict)
+    tgt_wf, tgt_sr = _audio_dict_to_mono_wave(ref_vocals_dict)
 
     # resample to sr used by pipeline
     if src_sr != sr:
@@ -485,42 +485,42 @@ class YingMusicSVC_VoiceConvert:
         return {
             "required": {
                 "model_bundle": ("YMSVC_BUNDLE",),
-                "source_audio": ("AUDIO",),
-                "target_audio": ("AUDIO",),
+                "input_vocals": ("AUDIO",),
+                "ref_vocals": ("AUDIO",),
                 "diffusion_steps": ("INT", {"default": 30, "min": 1, "max": 200}),
                 #"length_adjust": ("FLOAT", {"default": 1.0, "min": 0.5, "max": 2.0, "step": 0.01}),
                 "inference_cfg_rate": ("FLOAT", {"default": 0.7, "min": 0.0, "max": 2.0, "step": 0.01}),
                 "f0_condition": ("BOOLEAN", {"default": True}),
             },
             "optional": {
-                "accompany_audio": ("AUDIO",),
+                "instrumental_audio": ("AUDIO",),
                 "semi_tone_shift": ("INT", {"default": 0, "min": -24, "max": 24}),
                 "vocal_gain": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 3.0, "step": 0.01}),
-                "accompany_gain": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 3.0, "step": 0.01}),
+                "instrumental_gain": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 3.0, "step": 0.01}),
                 "save_debug_wav": ("BOOLEAN", {"default": False}),
                 "fp16": ("BOOLEAN", {"default": True}),
             },
         }
 
     RETURN_TYPES = ("AUDIO", "AUDIO", "STRING")
-    RETURN_NAMES = ("vocal", "mixed", "metrics")
+    RETURN_NAMES = ("vocals", "aduio", "metrics")
     FUNCTION = "run"
     CATEGORY = "Audio/YingMusicSVC"
 
     def run(
         self,
         model_bundle,
-        source_audio,
-        target_audio,
+        input_vocals,
+        ref_vocals,
         diffusion_steps,
         inference_cfg_rate,
         f0_condition,
         fp16,
 
-        accompany_audio=None,
+        instrumental_audio=None,
         semi_tone_shift=0,
         vocal_gain=1.0,
-        accompany_gain=1.0,
+        instrumental_gain=1.0,
         save_debug_wav=False,
     ):
         # resolve device from model weights
@@ -533,8 +533,8 @@ class YingMusicSVC_VoiceConvert:
         semi = None if semi_tone_shift == 0 else int(semi_tone_shift)
 
         out_wave, out_sr, pitch_shift, rtf = run_vc(
-            source_audio_dict=source_audio,
-            target_audio_dict=target_audio,
+            input_vocals_dict=input_vocals,
+            ref_vocals_dict=ref_vocals,
             model_bundle=model_bundle,
             device=dev,
             diffusion_steps=diffusion_steps,
@@ -547,14 +547,14 @@ class YingMusicSVC_VoiceConvert:
 
         out_audio = _mono_wave_to_audio_dict(out_wave, out_sr)
 
-        if accompany_audio is not None:
-            acc_wf, acc_sr = _audio_dict_to_mono_wave(accompany_audio)  # [1, T]
+        if instrumental_audio is not None:
+            acc_wf, acc_sr = _audio_dict_to_mono_wave(instrumental_audio)  # [1, T]
             if acc_sr != out_sr:
                 acc_wf = torchaudio.functional.resample(acc_wf, acc_sr, out_sr)
 
             acc_wf = acc_wf.to(out_wave.device)
             mixed_wave = _mix_waves(
-                out_wave, acc_wf, vocal_gain=vocal_gain, acc_gain=accompany_gain,
+                out_wave, acc_wf, vocal_gain=vocal_gain, acc_gain=instrumental_gain,
             )
 
             mixed_audio = _mono_wave_to_audio_dict(mixed_wave, out_sr)
@@ -562,7 +562,7 @@ class YingMusicSVC_VoiceConvert:
             acc_wf = None
             mixed_audio  = { "waveform": torch.zeros(1, 1, 1), "sample_rate": 44100 }
 
-        # Optional: save debug wav + optional accompany post
+        # Optional: save debug wav + optional instrumental post
         if save_debug_wav:
             out_dir = os.path.join(folder_paths.get_output_directory(), "YingMusicSVC")
             ts = int(time.time() * 1000)
@@ -571,16 +571,16 @@ class YingMusicSVC_VoiceConvert:
             torchaudio.save(out_path, out_wave.cpu(), out_sr)
             print(f"[YingMusicSVC] saved: {out_path}")
 
-            if accompany_audio is not None: # accompany_audio is not None
-                acc_path = os.path.join(out_dir, f"accompany.{ts}.wav")
+            if instrumental_audio is not None: # instrumental_audio is not None
+                acc_path = os.path.join(out_dir, f"instrumental.{ts}.wav")
                 torchaudio.save(acc_path, acc_wf.cpu(), out_sr)
                 out2_path = os.path.join(out_dir, f"mixed_{pitch_shift:.2f}.{ts}.wav")
 
                 try:
                     echo_then_reverb_save(out_path, out2_path, acc_path)
-                    print(f"[YingMusicSVC] accompany saved: {out2_path}")
+                    print(f"[YingMusicSVC] instrumental saved: {out2_path}")
                 except Exception as e:
-                    print(f"[YingMusicSVC] accompany post failed: {e}")
+                    print(f"[YingMusicSVC] instrumental post failed: {e}")
 
         metrics = {
             "params": {
@@ -596,7 +596,7 @@ class YingMusicSVC_VoiceConvert:
         return (out_audio, mixed_audio, json.dumps(metrics, ensure_ascii=False, indent=2))
 
 # default torch checkpoint: ~/.cache/torch/hub/checkpoints/
-class YingMusicSVC_DemucsSeparator:
+class YingMusicSVC_AudioSeparator:
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -607,7 +607,7 @@ class YingMusicSVC_DemucsSeparator:
         }
 
     RETURN_TYPES = ("AUDIO", "AUDIO")
-    RETURN_NAMES = ("vocals", "instrumental")
+    RETURN_NAMES = ("vocals", "instructmental")
     FUNCTION = "run"
     CATEGORY = "Audio/YingMusicSVC"
 
@@ -662,11 +662,11 @@ class YingMusicSVC_DemucsSeparator:
 NODE_CLASS_MAPPINGS = {
     "YingMusicSVC_LoadModels": YingMusicSVC_LoadModels,
     "YingMusicSVC_VoiceConvert": YingMusicSVC_VoiceConvert,
-    "YingMusicSVC_DemucsSeparator": YingMusicSVC_DemucsSeparator,
+    "YingMusicSVC_AduioSeparator": YingMusicSVC_AudioSeparator,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "YingMusicSVC_LoadModels": "YingMusicSVC: Load Models",
     "YingMusicSVC_VoiceConvert": "YingMusicSVC: Voice Convert",
-    "YingMusicSVC_DemucsSeparator": "YingMusicSVC: Aduio Separator",
+    "YingMusicSVC_AduioSeparator": "YingMusicSVC: Aduio Separator",
 }

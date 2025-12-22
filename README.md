@@ -55,10 +55,10 @@ hf download --local-dir ./models/YingMusic-SVC/openai/whisper-small openai/whisp
 ```
 - Download for htdemucs for Demucs
 ```
-mkdir -p models/torch/hub/checkpoints
-if [ ! -s models/torch/hub/checkpoints/955717e8-8726e21a.th ]; then
-    wget -P models/torch/hub/checkpoints https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th
-fi
+mkdir -p ~/.cache/torch/hub/checkpoints
+
+wget -O ~/.cache/torch/hub/checkpoints/955717e8-8726e21a.th \
+  https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th
 ```
 
 4. Copy the configuration files
@@ -69,14 +69,22 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 
 
 #### ch02. Usage
-1. Loading the Model
-- Add a `YingMusicSVC: Load Models` node to your workflow
-- Select the model checkpoint and config file from the dropdown menus
-- Choose the device (cuda or cpu)
-- Connect the output to the `YingMusicSVC: Voice Convert` node
+1. Add nodes
+- Add a `YingMusicSVC: Load Models` node as `Load Models` to your workflow
+- Add a `Upload Audio(Upload)` node as `Upload Audio`
+- Add a `Upload Audio(Upload)` node as `Upload Ref Volcals`
+- Add a `YingMusicSVC: Audio Seperator` node as `Audio Seperator`
+- Add a `YingMusicSVC: Voice Convert` node as `Voice Convert`
+- Add a `Preview Audio` node as `Output Vocals`
+- Add a `Preview Audio` node as `Output Audio`
+- Add a `Preview Any` node as `Metrics`
 
-2. Performing Voice Conversion
-- Add a `YingMusicSVC: Voice Convert` node
+3. 
+
+- Connect the `Upload Volcals` audio to 
+
+4. Performing Voice Conversion
+
 - Connect the model output from the loader node
 - Connect the source audio
 - Connect the target audio
@@ -106,7 +114,7 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
     - Recommended True on CUDA GPUs
     - Automatically should be forced to False on CPU (fp16 typically doesn’t help and may break)
 
-3. Debug Output
+4. Debug Output
 output/YingMusicSVC:
 - mixed_{pitch_shift}.{ts}.wav
 - accompany.{ts}.wav
