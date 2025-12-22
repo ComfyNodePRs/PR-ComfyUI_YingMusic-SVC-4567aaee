@@ -1,13 +1,12 @@
-import os, sys
-import time
-import yaml
-import argparse
-import warnings
-import numpy as np
-import torch
-import torchaudio
-
+import os, sys, time, argparse, warnings, json
 warnings.simplefilter("ignore")
+from pathlib import Path
+
+import yaml
+import numpy as np
+import torch, torchaudio
+from demucs.pretrained import get_model
+from demucs.apply import apply_model
 
 # ComfyUI helper
 import folder_paths
@@ -16,6 +15,9 @@ import folder_paths
 current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:
     sys.path.insert(0, current_dir)  # Insert at beginning to prioritize local modules
+
+models_dir = Path(folder_paths.models_dir) / "YingMusic-SVC"
+
 
 # ======= your project imports (keep same as original) =======
 from modules.commons import build_model, recursive_munch, load_checkpoint
@@ -144,12 +146,14 @@ def load_models_api(checkpoint_path, config_path, device, fp16: bool):
     model.cfm.estimator.setup_caches(max_batch_size=1, max_seq_length=8192)
 
     # f0 extractor
-    rmvpe_path = load_custom_model_from_hf("lj1995/VoiceConversionWebUI", "rmvpe.pt", None)
+    #rmvpe_path = load_custom_model_from_hf("lj1995/VoiceConversionWebUI", "rmvpe.pt", None)
+    rmvpe_path = str(models_dir / "lj1995/VoiceConversionWebUI/rmvpe.pt")
     f0_extractor = RMVPE(rmvpe_path, is_half=False, device=device)
     f0_fn = f0_extractor.infer_from_audio
 
     # campplus
-    campplus_ckpt_path = load_custom_model_from_hf("funasr/campplus", "campplus_cn_common.bin", config_filename=None)
+    #campplus_ckpt_path = load_custom_model_from_hf("funasr/campplus", "campplus_cn_common.bin", config_filename=None)
+    campplus_ckpt_path = str(models_dir / "funasr/campplus/campplus_cn_common.bin")
     campplus_model = CAMPPlus(feat_dim=80, embedding_size=192)
     campplus_model.load_state_dict(torch.load(campplus_ckpt_path, map_location="cpu"))
     campplus_model.eval().to(device)
@@ -160,7 +164,8 @@ def load_models_api(checkpoint_path, config_path, device, fp16: bool):
         raise ValueError(f"Unknown vocoder type: {vocoder_type}")
 
     from modules.bigvgan import bigvgan
-    bigvgan_name = model_params.vocoder.name
+    #bigvgan_name = model_params.vocoder.name
+    bigvgan_name = str(models_dir / model_params.vocoder.name)
     bigvgan_model = bigvgan.BigVGAN.from_pretrained(bigvgan_name, use_cuda_kernel=False)
     bigvgan_model.remove_weight_norm()
     bigvgan_model = bigvgan_model.eval().to(device)
@@ -173,7 +178,8 @@ def load_models_api(checkpoint_path, config_path, device, fp16: bool):
 
     from transformers import AutoFeatureExtractor, WhisperModel
 
-    whisper_name = model_params.speech_tokenizer.name
+    #whisper_name = model_params.speech_tokenizer.name
+    whisper_name = str(models_dir / model_params.speech_tokenizer.name)
     whisper_dtype = torch.float16 if (fp16 and device.type == "cuda") else torch.float32
     whisper_model = WhisperModel.from_pretrained(whisper_name, torch_dtype=whisper_dtype).to(device)
     del whisper_model.decoder
@@ -333,6 +339,7 @@ def run_vc(
             max_shift_semitones=24,
             forch_pitch_shift=forch_pitch_shift,
         )
+
         print(f"[YingMusicSVC] automatic pitch shift = {pitch_shift} semitones")
     else:
         F0_ori = None
@@ -347,6 +354,7 @@ def run_vc(
         style=style2,
         return_style_residual=True,
     )
+
     prompt_condition, _, _, _, _, style_prompt = model.length_regulator(
         S_ori,
         ylens=target2_lengths,
@@ -417,7 +425,7 @@ def run_vc(
     rtf = (time_vc_end - time_vc_start) / out_wave.size(-1) * sr
     print(f"[YingMusicSVC] RTF={rtf:.4f}")
 
-    return out_wave, sr, float(pitch_shift)
+    return out_wave, sr, float(pitch_shift), rtf
 
 
 # ---------------------------------------------------------------------
@@ -428,8 +436,8 @@ class YingMusicSVC_LoadModels:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "checkpoint": (folder_paths.get_filename_list("checkpoints"), {"default": "YingMusic-SVC-full.pt"}),
-                "config": (folder_paths.get_filename_list("configs"), {"default": "yingmusic-svc.yaml"}),
+                #"checkpoint": (folder_paths.get_filename_list("checkpoints"), {"default": "YingMusic-SVC-full.pt"}),
+                #"config": (folder_paths.get_filename_list("configs"), {"default": "yingmusic-svc.yaml"}),
                 "device": (["cuda", "cpu"], {"default": "cuda"}),
             },
             "optional": {
@@ -437,14 +445,20 @@ class YingMusicSVC_LoadModels:
             }
         }
 
-    RETURN_TYPES = ("YMSVC_BUNDLE",)
-    RETURN_NAMES = ("model_bundle",)
+    RETURN_TYPES = ("YMSVC_BUNDLE", "FLOAT")
+    RETURN_NAMES = ("model_bundle", "elapsed")
     FUNCTION = "load"
-    CATEGORY = "YingMusicSVC"
+    CATEGORY = "Audio/YingMusicSVC"
 
-    def load(self, checkpoint, config, device, fp16):
-        ckpt_path = folder_paths.get_full_path("checkpoints", checkpoint)
-        cfg_path = folder_paths.get_full_path("configs", config)
+    #def load(self, checkpoint, config, device, fp16):
+    def load(self, device, fp16):
+        t0 = time.time()
+
+        #ckpt_path = folder_paths.get_full_path("checkpoints", checkpoint)
+        #cfg_path = folder_paths.get_full_path("configs", config)
+        ckpt_path = str(models_dir / "YingMusic-SVC-full.pt")
+        cfg_path = folder_paths.get_full_path("configs", "yingmusic-svc.yaml")
+        print(f"--> ckpt_path: {ckpt_path}, cfg_path: {cfg_path}")
 
         fp16 = _str2bool(fp16)
         if device == "cuda":
@@ -462,7 +476,7 @@ class YingMusicSVC_LoadModels:
 
         bundle = load_models_api(ckpt_path, cfg_path, dev, fp16)
         _MODEL_CACHE[cache_key] = bundle
-        return (bundle,)
+        return (bundle, round(time.time() - t0, 2))
 
 
 class YingMusicSVC_VoiceConvert:
@@ -488,10 +502,10 @@ class YingMusicSVC_VoiceConvert:
             },
         }
 
-    RETURN_TYPES = ("AUDIO", "FLOAT")
-    RETURN_NAMES = ("audio", "pitch_shift")
+    RETURN_TYPES = ("AUDIO", "AUDIO", "STRING")
+    RETURN_NAMES = ("vocal", "mixed", "metrics")
     FUNCTION = "run"
-    CATEGORY = "YingMusicSVC"
+    CATEGORY = "Audio/YingMusicSVC"
 
     def run(
         self,
@@ -518,7 +532,7 @@ class YingMusicSVC_VoiceConvert:
         # if user doesn't want shift, pass None for automatic sandhi behavior
         semi = None if semi_tone_shift == 0 else int(semi_tone_shift)
 
-        out_wave, out_sr, pitch_shift = run_vc(
+        out_wave, out_sr, pitch_shift, rtf = run_vc(
             source_audio_dict=source_audio,
             target_audio_dict=target_audio,
             model_bundle=model_bundle,
@@ -532,7 +546,6 @@ class YingMusicSVC_VoiceConvert:
         )
 
         out_audio = _mono_wave_to_audio_dict(out_wave, out_sr)
-        mixed_wave = out_wave
 
         if accompany_audio is not None:
             acc_wf, acc_sr = _audio_dict_to_mono_wave(accompany_audio)  # [1, T]
@@ -543,8 +556,11 @@ class YingMusicSVC_VoiceConvert:
             mixed_wave = _mix_waves(
                 out_wave, acc_wf, vocal_gain=vocal_gain, acc_gain=accompany_gain,
             )
+
+            mixed_audio = _mono_wave_to_audio_dict(mixed_wave, out_sr)
         else:
             acc_wf = None
+            mixed_audio  = { "waveform": torch.zeros(1, 1, 1), "sample_rate": 44100 }
 
         # Optional: save debug wav + optional accompany post
         if save_debug_wav:
@@ -555,7 +571,7 @@ class YingMusicSVC_VoiceConvert:
             torchaudio.save(out_path, out_wave.cpu(), out_sr)
             print(f"[YingMusicSVC] saved: {out_path}")
 
-            if acc_wf is not None: # accompany_audio is not None
+            if accompany_audio is not None: # accompany_audio is not None
                 acc_path = os.path.join(out_dir, f"accompany.{ts}.wav")
                 torchaudio.save(acc_path, acc_wf.cpu(), out_sr)
                 out2_path = os.path.join(out_dir, f"mixed_{pitch_shift:.2f}.{ts}.wav")
@@ -566,9 +582,79 @@ class YingMusicSVC_VoiceConvert:
                 except Exception as e:
                     print(f"[YingMusicSVC] accompany post failed: {e}")
 
-        out_audio = _mono_wave_to_audio_dict(mixed_wave, out_sr)
-        return (out_audio, float(pitch_shift))
+        metrics = {
+            "params": {
+                "pitch_shift": round(pitch_shift, 3),
+                "diffusion_steps": diffusion_steps,
+                "inference_cfg_rate": inference_cfg_rate,
+            },
 
+            "pitch_shift": pitch_shift,
+            "rtf": round(rtf, 3),
+        }
+
+        return (out_audio, mixed_audio, json.dumps(metrics, ensure_ascii=False, indent=2))
+
+# default torch checkpoint: ~/.cache/torch/hub/checkpoints/
+class YingMusicSVC_DemucsSeparator:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "audio": ("AUDIO",),
+                "model_name": (["htdemucs", "htdemucs_ft"], {"default": "htdemucs"}),
+            }
+        }
+
+    RETURN_TYPES = ("AUDIO", "AUDIO")
+    RETURN_NAMES = ("vocals", "instrumental")
+    FUNCTION = "run"
+    CATEGORY = "Audio/YingMusicSVC"
+
+    def run(self, audio, model_name):
+        waveform = audio["waveform"]
+        print("waveform shape:", audio["waveform"].shape)
+
+        if waveform.ndim == 2:            # [C, T] -> [1, C, T]
+            waveform = waveform.unsqueeze(0)
+        elif waveform.ndim == 3:
+            pass                          # 已经是 [B, C, T]，别再 unsqueeze
+        elif waveform.ndim == 4:
+            waveform = waveform.squeeze() # 常见情况：多了一个 1 维，尽量压掉
+            if waveform.ndim == 2:
+                waveform = waveform.unsqueeze(0)  # [C,T] -> [1,C,T]
+            elif waveform.ndim != 3:
+                raise ValueError(f"Unexpected waveform shape after squeeze: {waveform.shape}")
+        else:
+            raise ValueError(f"Unexpected waveform ndim: {waveform.ndim}, shape={waveform.shape}")
+
+        sr = audio["sample_rate"]
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+
+        old_val = os.environ.get("TORCH_HOME")
+        os.environ["TORCH_HOME"] = os.path.join(folder_paths.models_dir, "torch")
+        model = get_model(model_name).to(device)
+        if old_val:
+            os.environ["TORCH_HOME"] = old_val
+        model.eval()
+
+        with torch.no_grad():
+            sources = apply_model(
+                model,
+                waveform.to(device),  # [1, C, T]
+                device=device,
+                split=True,
+                overlap=0.25,
+            )[0]
+
+        # Demucs 标准顺序: drums, bass, other, vocals
+        vocals = sources[3].cpu()
+        instrumental = (sources[0] + sources[1] + sources[2]).cpu()
+
+        return (
+            { "waveform": vocals, "sample_rate": sr },
+            { "waveform": instrumental, "sample_rate": sr },
+        )
 
 # ---------------------------------------------------------------------
 # Node registration
@@ -576,9 +662,11 @@ class YingMusicSVC_VoiceConvert:
 NODE_CLASS_MAPPINGS = {
     "YingMusicSVC_LoadModels": YingMusicSVC_LoadModels,
     "YingMusicSVC_VoiceConvert": YingMusicSVC_VoiceConvert,
+    "YingMusicSVC_DemucsSeparator": YingMusicSVC_DemucsSeparator,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "YingMusicSVC_LoadModels": "YingMusicSVC: Load Models",
     "YingMusicSVC_VoiceConvert": "YingMusicSVC: Voice Convert",
+    "YingMusicSVC_DemucsSeparator": "YingMusicSVC: Aduio Separator",
 }

@@ -1,7 +1,7 @@
 accelerate
 scipy
 librosa
-huggingface-hub>
+huggingface-hub
 munch
 einops
 descript-audio-codec
@@ -24,3 +24,5 @@ ml_collections
 loralib
 beartype
 rotary_embedding_torch
+
+demucs

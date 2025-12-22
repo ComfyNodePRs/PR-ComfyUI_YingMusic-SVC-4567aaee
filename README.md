@@ -13,27 +13,58 @@ git clone https://github.com/yourusername/ComfyUI_YingMusic-SVC custom_nodes/Com
 # cd custom_nodes/ComfyUI_YingMusic-SVC
 # git mv requirements.txt requirements.txt.bk
 # git mv README.md README.md.bk
-# awk -F "[ =]" '$1=="torch" || $1=="torchvision" || $1=="torchaudio"{next} {print $1}' requirements.txt.bk > requirements.txt
+# awk -F "[ =<>]" '$1=="torch" || $1=="torchvision" || $1=="torchaudio"{next} {print $1} END{print "\ndemucs"}' requirements.txt.bk > requirements.txt
 # ls -1 README.md __init__.py modules/__init__.py modules/campplus/__init__.py nodes.py
 ```
 
 2. Install dependencies in the ComfyUI environment
 ```bash
-cd custom_nodes/ComfyUI_YingMusic-SVC
-pip install -r requirements.txt
-
 conda install -c conda-forge -y sox     # conda
 # sudo apt install -y sox libsox-fmt-all # debian / venv
+
+pip install -r custom_nodes/ComfyUI_YingMusic-SVC/requirements.txt
 ```
 Note: libsox is required for audio I/O and resampling via torchaudio.
 
-3. Download model checkpoints and configuration files
-- Download YingMusic-SVC-full.pt to: ComfyUI/models/checkpoints/
-- Download link: https://huggingface.co/GiantAILab/YingMusic-SVC
+3. Download models
+- install commandline tool hf
+```
+pip install -U "huggingface_hub[cli]"
+```
+- Download GiantAILab/YingMusic-SVC
+```
+hf download --local-dir ./models/YingMusic-SVC GiantAILab/YingMusic-SVC YingMusic-SVC-full.pt
+```
+- Download funasr/campplus
+```
+hf download --local-dir ./models/YingMusic-SVC/funasr/campplus funasr/campplus
+```
+- Download lj1995/VoiceConversionWebUI
+```
+hf download --local-dir ./models/YingMusic-SVC/lj1995/VoiceConversionWebUI \
+  lj1995/VoiceConversionWebUI rmvpe.pt
+```
+- Download nvidia/bigvgan_v2_44khz_128band_512x
+```
+hf download --local-dir ./models/YingMusic-SVC/nvidia/bigvgan_v2_44khz_128band_512x \
+  nvidia/bigvgan_v2_44khz_128band_512x bigvgan_generator.pt config.json
+```
+- Download openai/whisper-small
+```
+hf download --local-dir ./models/YingMusic-SVC/openai/whisper-small openai/whisper-small
+```
+- Download for htdemucs for Demucs
+```
+mkdir -p models/torch/hub/checkpoints
+if [ ! -s models/torch/hub/checkpoints/955717e8-8726e21a.th ]; then
+    wget -P models/torch/hub/checkpoints https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th
+fi
+```
+
+4. Copy the configuration files
 - Copy the configuration file to models/configs(the filename must be converted to lowercase):
 ```
-cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml \
-  models/configs/yingmusic-svc.yaml
+cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/yingmusic-svc.yaml
 ```
 
 
@@ -75,21 +106,11 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml \
     - Recommended True on CUDA GPUs
     - Automatically should be forced to False on CPU (fp16 typically doesn’t help and may break)
 
-3. Debug
-- 如果 "YingMusicSVC: Voice Convert" 节点设置 save_debug_wav=true, 则相关音频文件保存到 
-output/YingMusicSVC/ 目录, 示例 mixed_-12.00.1766129821.wav(mixed_{pitch_shift}.{ts}.wav), 
-accompany.1766129821.wav, vc_-12.00.1766129821.wav
-
-
-#### ch03. Example Workflow
-```
-[Audio Loader] --> [YingMusicSVCConvert] --> [Audio Output]
-                     ^
-                     |
-[Audio Loader] ------+
-                     |
-[YingMusicSVCLoader]+
-```
+3. Debug Output
+output/YingMusicSVC:
+- mixed_{pitch_shift}.{ts}.wav
+- accompany.{ts}.wav
+- vc_{pitch_shift}.{ts}.wav
 
 
 #### ch04. Notes
