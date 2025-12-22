@@ -503,7 +503,7 @@ class YingMusicSVC_VoiceConvert:
         }
 
     RETURN_TYPES = ("AUDIO", "AUDIO", "STRING")
-    RETURN_NAMES = ("vocals", "aduio", "metrics")
+    RETURN_NAMES = ("vocals", "audio", "metrics")
     FUNCTION = "run"
     CATEGORY = "Audio/YingMusicSVC"
 
@@ -662,11 +662,11 @@ class YingMusicSVC_AudioSeparator:
 NODE_CLASS_MAPPINGS = {
     "YingMusicSVC_LoadModels": YingMusicSVC_LoadModels,
     "YingMusicSVC_VoiceConvert": YingMusicSVC_VoiceConvert,
-    "YingMusicSVC_AduioSeparator": YingMusicSVC_AudioSeparator,
+    "YingMusicSVC_AudioSeparator": YingMusicSVC_AudioSeparator,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "YingMusicSVC_LoadModels": "YingMusicSVC: Load Models",
     "YingMusicSVC_VoiceConvert": "YingMusicSVC: Voice Convert",
-    "YingMusicSVC_AduioSeparator": "YingMusicSVC: Aduio Separator",
+    "YingMusicSVC_AudioSeparator": "YingMusicSVC: Audio Separator",
 }

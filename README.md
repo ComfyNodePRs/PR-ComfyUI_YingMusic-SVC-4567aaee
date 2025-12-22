@@ -79,16 +79,17 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 - Add a `Preview Audio` node as `Output Audio`
 - Add a `Preview Any` node as `Metrics`
 
-3. 
+2. workflow
 
-- Connect the `Upload Volcals` audio to 
-
-4. Performing Voice Conversion
-
-- Connect the model output from the loader node
-- Connect the source audio
-- Connect the target audio
-- Connect the accompany audio
+3. Performing Voice Conversion
+- Connect `Load Models` model_bundle -> `Voice Convert` model_bundle
+- Connect `Upload Audio` audio -> `Aduio Separator` audio
+- Connect `Aduio Separator` vocals -> `Voice Convert` input_vocals
+- Connect `Aduio Separator` instructmental -> `Voice Convert` instructmental_audio
+- Connect `Upload Ref Vocals` audio -> `Voice Convert` ref_vocals
+- Connect `Voice Convert` vocals -> `Output Vocals` audio
+- Connect `Voice Convert` audio -> `Output Audio` audio
+- Connect `Voice Convert` metrics -> `Metrics` source
 - Adjust parameters as needed:
   - diffusion_steps: Number of diffusion steps (higher = better quality but slower). Typical range: 20–60.
   - inference_cfg_rate: Classifier-free guidance rate. Controls how strongly the model follows the reference (target) timbre/style versus the source content.
