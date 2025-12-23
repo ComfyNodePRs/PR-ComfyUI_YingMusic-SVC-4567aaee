@@ -445,8 +445,8 @@ class YingMusicSVC_LoadModels:
             }
         }
 
-    RETURN_TYPES = ("YMSVC_BUNDLE", "FLOAT")
-    RETURN_NAMES = ("model_bundle", "elapsed")
+    RETURN_TYPES = ("YMSVC_BUNDLE", "STRING")
+    RETURN_NAMES = ("model_bundle", "metrics")
     FUNCTION = "load"
     CATEGORY = "Audio/SVC"
 
@@ -476,7 +476,17 @@ class YingMusicSVC_LoadModels:
 
         bundle = load_models_api(ckpt_path, cfg_path, dev, fp16)
         _MODEL_CACHE[cache_key] = bundle
-        return (bundle, round(time.time() - t0, 2))
+
+        d = {
+            "ckpt_path": ckpt_path,
+            "cfg_path": cfg_path,
+            "device": device,
+            "fp16": fp16,
+            "elapsed": round(time.time() - t0, 2),
+        }
+
+        metrics = json.dumps(d, indent=2, ensure_ascii=False)
+        return (bundle, metrics)
 
 
 class YingMusicSVC_VoiceConvert:
@@ -588,12 +598,11 @@ class YingMusicSVC_VoiceConvert:
                 "diffusion_steps": diffusion_steps,
                 "inference_cfg_rate": inference_cfg_rate,
             },
-
             "pitch_shift": pitch_shift,
             "rtf": round(rtf, 3),
         }
 
-        return (out_audio, mixed_audio, json.dumps(metrics, ensure_ascii=False, indent=2))
+        return (out_audio, mixed_audio, json.dumps(metrics, indent=2, ensure_ascii=False))
 
 # default torch checkpoint: ~/.cache/torch/hub/checkpoints/
 class YingMusicSVC_AudioSeparator:
@@ -666,7 +675,7 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "YingMusicSVC_LoadModels": "YingMusicSVC: Load Models",
-    "YingMusicSVC_VoiceConvert": "YingMusicSVC: Voice Convert",
-    "YingMusicSVC_AudioSeparator": "YingMusicSVC: Audio Separator",
+    "YingMusicSVC_LoadModels": "LoadModels",
+    "YingMusicSVC_VoiceConvert": "VoiceConvert",
+    "YingMusicSVC_AudioSeparator": "AudioSeparator",
 }
