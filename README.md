@@ -105,7 +105,7 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
   - vocal_gain: Gain applied to the converted vocal before mixing with accompaniment.
     - 1.0 = unchanged
     - Increase to make vocal louder in the final mix (e.g. 1.2–1.8)
-  - accompany_gain: Gain applied to accompaniment before mixing.
+  - instructmental_gain: Gain applied to accompaniment before mixing.
     - 1.0 = unchanged
     - Decrease to duck the backing track (e.g. 0.6–0.9) so vocals sit on top
   - save_debug_wav: Save intermediate/final WAV files to the ComfyUI output folder for debugging.

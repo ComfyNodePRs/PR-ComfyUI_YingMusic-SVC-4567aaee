@@ -448,7 +448,7 @@ class YingMusicSVC_LoadModels:
     RETURN_TYPES = ("YMSVC_BUNDLE", "FLOAT")
     RETURN_NAMES = ("model_bundle", "elapsed")
     FUNCTION = "load"
-    CATEGORY = "Audio/YingMusicSVC"
+    CATEGORY = "Audio/SVC"
 
     #def load(self, checkpoint, config, device, fp16):
     def load(self, device, fp16):
@@ -505,7 +505,7 @@ class YingMusicSVC_VoiceConvert:
     RETURN_TYPES = ("AUDIO", "AUDIO", "STRING")
     RETURN_NAMES = ("vocals", "audio", "metrics")
     FUNCTION = "run"
-    CATEGORY = "Audio/YingMusicSVC"
+    CATEGORY = "Audio/SVC"
 
     def run(
         self,
@@ -609,7 +609,7 @@ class YingMusicSVC_AudioSeparator:
     RETURN_TYPES = ("AUDIO", "AUDIO")
     RETURN_NAMES = ("vocals", "instructmental")
     FUNCTION = "run"
-    CATEGORY = "Audio/YingMusicSVC"
+    CATEGORY = "Audio/SVC"
 
     def run(self, audio, model_name):
         waveform = audio["waveform"]
