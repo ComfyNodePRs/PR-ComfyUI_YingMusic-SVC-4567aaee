@@ -19,17 +19,18 @@ git clone https://github.com/yourusername/ComfyUI_YingMusic-SVC custom_nodes/Com
 
 2. Install dependencies in the ComfyUI environment
 ```bash
-conda install -c conda-forge -y sox     # conda
-# sudo apt install -y sox libsox-fmt-all # debian / venv
+conda install -c conda-forge -y sox      # @conda
+# sudo apt install -y sox libsox-fmt-all # @debian/venv
 
 pip install -r custom_nodes/ComfyUI_YingMusic-SVC/requirements.txt
 ```
 Note: libsox is required for audio I/O and resampling via torchaudio.
 
 3. Download models
-- install commandline tool hf
+- install commandline tool hf and create the models dir
 ```
 pip install -U "huggingface_hub[cli]"
+mkdir -p ./models/YingMusic-SVC
 ```
 - Download GiantAILab/YingMusic-SVC
 ```
@@ -69,8 +70,8 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 
 
 #### ch02. Usage
-1. Add nodes
-- Add a `YingMusicSVC: Load Models` node as `Load Models` to your workflow
+1. Add nodes to your workflow
+- Add a `YingMusicSVC: Load Models` node as `Load Models`
 - Add a `Upload Audio(Upload)` node as `Upload Audio`
 - Add a `Upload Audio(Upload)` node as `Upload Ref Volcals`
 - Add a `YingMusicSVC: Audio Seperator` node as `Audio Seperator`
@@ -80,6 +81,7 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 - Add a `Preview Any` node as `Metrics`
 
 2. workflow
+- docs/workflow.a01.png
 
 3. Performing Voice Conversion
 - Connect `Load Models` model_bundle -> `Voice Convert` model_bundle
