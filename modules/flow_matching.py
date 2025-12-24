@@ -3,8 +3,8 @@ import torch.distributed as dist
 import torch
 import torch.nn.functional as F
 
-from modules.diffusion_transformer import DiT
-from modules.commons import sequence_mask
+from .diffusion_transformer import DiT
+from .commons import sequence_mask
 from torch.utils.checkpoint import checkpoint
 from tqdm import tqdm
 

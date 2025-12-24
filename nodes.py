@@ -1,4 +1,4 @@
-import os, sys, time, argparse, warnings, json
+import os, time, argparse, warnings, json
 warnings.simplefilter("ignore")
 from pathlib import Path
 
@@ -11,23 +11,16 @@ from demucs.apply import apply_model
 # ComfyUI helper
 import folder_paths
 
-# Add the current directory to Python path to allow local imports
-current_dir = os.path.dirname(os.path.abspath(__file__))
-if current_dir not in sys.path:
-    sys.path.insert(0, current_dir)  # Insert at beginning to prioritize local modules
-
 models_dir = Path(folder_paths.models_dir) / "YingMusic-SVC"
 
-
 # ======= your project imports (keep same as original) =======
-from modules.commons import build_model, recursive_munch, load_checkpoint
-from modules.rmvpe import RMVPE
-from modules.campplus.DTDNN import CAMPPlus
-from modules.audio import mel_spectrogram
-
-from mm4 import preprocess_voice_conversion
-from hf_utils import load_custom_model_from_hf
-from Remix.auger import echo_then_reverb_save  # optional post-process
+from .modules.commons import build_model, recursive_munch, load_checkpoint
+from .modules.rmvpe import RMVPE
+from .modules.campplus.DTDNN import CAMPPlus
+from .modules.audio import mel_spectrogram
+from .mm4 import preprocess_voice_conversion
+from .hf_utils import load_custom_model_from_hf
+from .Remix.auger import echo_then_reverb_save  # optional post-process
 
 
 # ---------------------------------------------------------------------
@@ -163,7 +156,7 @@ def load_models_api(checkpoint_path, config_path, device, fp16: bool):
     if vocoder_type != "bigvgan":
         raise ValueError(f"Unknown vocoder type: {vocoder_type}")
 
-    from modules.bigvgan import bigvgan
+    from .modules.bigvgan import bigvgan
     #bigvgan_name = model_params.vocoder.name
     bigvgan_name = str(models_dir / model_params.vocoder.name)
     bigvgan_model = bigvgan.BigVGAN.from_pretrained(bigvgan_name, use_cuda_kernel=False)

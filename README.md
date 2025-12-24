@@ -14,7 +14,7 @@ git clone https://github.com/yourusername/ComfyUI_YingMusic-SVC custom_nodes/Com
 # git mv requirements.txt requirements.txt.bk
 # git mv README.md README.md.bk
 # awk -F "[ =<>]" '$1=="torch" || $1=="torchvision" || $1=="torchaudio"{next} {print $1} END{print "\ndemucs"}' requirements.txt.bk > requirements.txt
-# ls -1 README.md __init__.py modules/__init__.py modules/campplus/__init__.py nodes.py
+# ls -1 README.md __init__.py nodes.py
 ```
 
 2. Install dependencies in the ComfyUI environment
@@ -76,8 +76,8 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 - Add a `Upload Audio(Upload)` node as `UploadVolcals`
 - Add a `YingMusicSVC: Audio Seperator` node as `AudioSeperator`
 - Add a `YingMusicSVC: Voice Convert` node as `VoiceConvert`
-- Add a `Preview Audio` node as `OutputVocals`
-- Add a `Preview Audio` node as `OutputAudio`
+- Add a `Preview Audio` node as `PreviewVocals`
+- Add a `Preview Audio` node as `Preview Audio`
 - Add a `Preview Any` node as `VoiceConvert_Metrics`
 
 2. workflow
@@ -89,8 +89,8 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 - Connect `AduioSeparator` vocals -> `VoiceConvert` input_vocals
 - Connect `AduioSeparator` instructmental -> `VoiceConvert` instructmental_audio
 - Connect `UploadVocals` audio -> `VoiceConvert` ref_vocals
-- Connect `VoiceConvert` vocals -> `OutputVocals` audio
-- Connect `VoiceConvert` audio -> `OutputAudio` audio
+- Connect `VoiceConvert` vocals -> `PreviewVocals` audio
+- Connect `VoiceConvert` audio -> `PreviewAudio` audio
 - Connect `VoiceConvert` metrics -> `VoiceConvert_Metrics` source
 - Adjust parameters as needed:
   - diffusion_steps: Number of diffusion steps (higher = better quality but slower). Typical range: 20–60.

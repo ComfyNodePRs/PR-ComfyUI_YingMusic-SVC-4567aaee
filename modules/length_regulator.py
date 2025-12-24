@@ -2,10 +2,10 @@ from typing import Tuple
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
-from modules.commons import sequence_mask
+from .commons import sequence_mask
 import numpy as np
 from dac.nn.quantize import VectorQuantize
-from modules.f0_fix import apply_f0_perturbations_cent_with_meta, verify_f0_change
+from .f0_fix import apply_f0_perturbations_cent_with_meta, verify_f0_change
 
 # f0_bin = 256
 f0_max = 1100.0
