@@ -71,27 +71,27 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
 
 #### ch02. Usage
 1. Add nodes to your workflow
-- Add a `YingMusicSVC: Load Models` node as `Load Models`
-- Add a `Upload Audio(Upload)` node as `Upload Audio`
-- Add a `Upload Audio(Upload)` node as `Upload Ref Volcals`
-- Add a `YingMusicSVC: Audio Seperator` node as `Audio Seperator`
-- Add a `YingMusicSVC: Voice Convert` node as `Voice Convert`
-- Add a `Preview Audio` node as `Output Vocals`
-- Add a `Preview Audio` node as `Output Audio`
-- Add a `Preview Any` node as `Metrics`
+- Add a `YingMusicSVC: Load Models` node as `LoadModels`
+- Add a `Upload Audio(Upload)` node as `UploadAudio`
+- Add a `Upload Audio(Upload)` node as `UploadVolcals`
+- Add a `YingMusicSVC: Audio Seperator` node as `AudioSeperator`
+- Add a `YingMusicSVC: Voice Convert` node as `VoiceConvert`
+- Add a `Preview Audio` node as `OutputVocals`
+- Add a `Preview Audio` node as `OutputAudio`
+- Add a `Preview Any` node as `VoiceConvert_Metrics`
 
 2. workflow
 - docs/workflow.a01.png
 
 3. Performing Voice Conversion
-- Connect `Load Models` model_bundle -> `Voice Convert` model_bundle
-- Connect `Upload Audio` audio -> `Aduio Separator` audio
-- Connect `Aduio Separator` vocals -> `Voice Convert` input_vocals
-- Connect `Aduio Separator` instructmental -> `Voice Convert` instructmental_audio
-- Connect `Upload Ref Vocals` audio -> `Voice Convert` ref_vocals
-- Connect `Voice Convert` vocals -> `Output Vocals` audio
-- Connect `Voice Convert` audio -> `Output Audio` audio
-- Connect `Voice Convert` metrics -> `Metrics` source
+- Connect `LoadModels` model_bundle -> `Voice_Convert` model_bundle
+- Connect `UploadAudio` audio -> `AduioSeparator` audio
+- Connect `AduioSeparator` vocals -> `VoiceConvert` input_vocals
+- Connect `AduioSeparator` instructmental -> `VoiceConvert` instructmental_audio
+- Connect `UploadVocals` audio -> `VoiceConvert` ref_vocals
+- Connect `VoiceConvert` vocals -> `OutputVocals` audio
+- Connect `VoiceConvert` audio -> `OutputAudio` audio
+- Connect `VoiceConvert` metrics -> `VoiceConvert_Metrics` source
 - Adjust parameters as needed:
   - diffusion_steps: Number of diffusion steps (higher = better quality but slower). Typical range: 20–60.
   - inference_cfg_rate: Classifier-free guidance rate. Controls how strongly the model follows the reference (target) timbre/style versus the source content.
@@ -117,8 +117,7 @@ cp custom_nodes/ComfyUI_YingMusic-SVC/configs/YingMusic-SVC.yml models/configs/y
     - Recommended True on CUDA GPUs
     - Automatically should be forced to False on CPU (fp16 typically doesn’t help and may break)
 
-4. Debug Output
-output/YingMusicSVC:
+4. Debug Output(save_debug_wav=true), output/YingMusicSVC/:
 - mixed_{pitch_shift}.{ts}.wav
 - accompany.{ts}.wav
 - vc_{pitch_shift}.{ts}.wav
