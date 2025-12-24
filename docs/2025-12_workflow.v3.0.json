@@ -1,0 +1,523 @@
+{
+  "id": "b0655b98-a9ff-4585-b330-ae6228d0d46c",
+  "revision": 0,
+  "last_node_id": 70,
+  "last_link_id": 163,
+  "nodes": [
+    {
+      "id": 33,
+      "type": "PreviewAny",
+      "pos": [
+        1042.9737530182224,
+        -68.69727908133126
+      ],
+      "size": [
+        255.61418150206646,
+        166.87428226631164
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 157
+        }
+      ],
+      "outputs": [],
+      "title": "VoiceConvert_Metrics",
+      "properties": {
+        "Node name for S&R": "PreviewAny",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.68",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 46,
+      "type": "PreviewAny",
+      "pos": [
+        608.4476937797133,
+        -566.4552688902845
+      ],
+      "size": [
+        288.8743455404243,
+        188.73105911443554
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 163
+        }
+      ],
+      "outputs": [],
+      "title": "LoadModels_Metrics",
+      "properties": {
+        "Node name for S&R": "PreviewAny",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.68",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 67,
+      "type": "YingMusicSVC_VoiceConvert",
+      "pos": [
+        637.0556938493139,
+        -284.7050075122075
+      ],
+      "size": [
+        270,
+        286
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_bundle",
+          "type": "YMSVC_BUNDLE",
+          "link": 162
+        },
+        {
+          "name": "input_vocals",
+          "type": "AUDIO",
+          "link": 160
+        },
+        {
+          "name": "ref_vocals",
+          "type": "AUDIO",
+          "link": 153
+        },
+        {
+          "name": "instrumental_audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": 161
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vocals",
+          "type": "AUDIO",
+          "links": [
+            155
+          ]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            156
+          ]
+        },
+        {
+          "name": "metrics",
+          "type": "STRING",
+          "links": [
+            157
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "YingMusicSVC_VoiceConvert",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": [
+        30,
+        0.7,
+        true,
+        0,
+        1,
+        1,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "type": "VHS_LoadAudioUpload",
+      "pos": [
+        -148.87717687059376,
+        -264.32520829972054
+      ],
+      "size": [
+        244.64999389648438,
+        204
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            159
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "title": "UploadAudio",
+      "properties": {
+        "Node name for S&R": "VHS_LoadAudioUpload",
+        "cnr_id": "comfyui-videohelpersuite",
+        "ver": "1.7.7",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": {
+        "audio": "source_01.wav",
+        "start_time": 0,
+        "duration": 0,
+        "choose audio to upload": "image",
+        "audiopreview": {
+          "params": {
+            "start_time": 0,
+            "duration": 0,
+            "filename": "source_01.wav",
+            "type": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": 69,
+      "type": "YingMusicSVC_LoadModels",
+      "pos": [
+        231.0215692515519,
+        -463.5328078316446
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_bundle",
+          "type": "YMSVC_BUNDLE",
+          "links": [
+            162
+          ]
+        },
+        {
+          "name": "metrics",
+          "type": "STRING",
+          "links": [
+            163
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "YingMusicSVC_LoadModels",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": [
+        "cuda",
+        true
+      ]
+    },
+    {
+      "id": 68,
+      "type": "YingMusicSVC_AudioSeparator",
+      "pos": [
+        226.70196060196383,
+        -268.2908110143384
+      ],
+      "size": [
+        270,
+        78
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 159
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vocals",
+          "type": "AUDIO",
+          "links": [
+            160
+          ]
+        },
+        {
+          "name": "instructmental",
+          "type": "AUDIO",
+          "links": [
+            161
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "YingMusicSVC_AudioSeparator",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": [
+        "htdemucs"
+      ]
+    },
+    {
+      "id": 43,
+      "type": "VHS_LoadAudioUpload",
+      "pos": [
+        235.5098826445256,
+        -68.27195044339089
+      ],
+      "size": [
+        261.98892868042185,
+        205.045275691676
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            153
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "title": "UploadVocals",
+      "properties": {
+        "Node name for S&R": "VHS_LoadAudioUpload",
+        "cnr_id": "comfyui-videohelpersuite",
+        "ver": "1.7.9",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": {
+        "audio": "target_01.wav",
+        "start_time": 0,
+        "duration": 10,
+        "choose audio to upload": "image",
+        "audiopreview": {
+          "params": {
+            "start_time": 0,
+            "duration": 10,
+            "filename": "target_01.wav",
+            "type": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "PreviewAudio",
+      "pos": [
+        1030.725207925505,
+        -471.95403223815237
+      ],
+      "size": [
+        270,
+        88
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 155
+        }
+      ],
+      "outputs": [],
+      "title": "OutputVocals",
+      "properties": {
+        "Node name for S&R": "PreviewAudio",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.68",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 50,
+      "type": "PreviewAudio",
+      "pos": [
+        1032.8403885181176,
+        -264.37460174263117
+      ],
+      "size": [
+        270,
+        88
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 156
+        }
+      ],
+      "outputs": [],
+      "title": "OutputAudio",
+      "properties": {
+        "Node name for S&R": "PreviewAudio",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.68",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.4.1"
+        }
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      153,
+      43,
+      0,
+      67,
+      2,
+      "AUDIO"
+    ],
+    [
+      155,
+      67,
+      0,
+      24,
+      0,
+      "AUDIO"
+    ],
+    [
+      156,
+      67,
+      1,
+      50,
+      0,
+      "AUDIO"
+    ],
+    [
+      157,
+      67,
+      2,
+      33,
+      0,
+      "*"
+    ],
+    [
+      159,
+      6,
+      0,
+      68,
+      0,
+      "AUDIO"
+    ],
+    [
+      160,
+      68,
+      0,
+      67,
+      1,
+      "AUDIO"
+    ],
+    [
+      161,
+      68,
+      1,
+      67,
+      3,
+      "AUDIO"
+    ],
+    [
+      162,
+      69,
+      0,
+      67,
+      0,
+      "YMSVC_BUNDLE"
+    ],
+    [
+      163,
+      69,
+      1,
+      46,
+      0,
+      "*"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ue_links": [],
+    "ds": {
+      "scale": 0.9646149645000006,
+      "offset": [
+        476.81168712182193,
+        699.8611535076186
+      ]
+    },
+    "links_added_by_ue": [],
+    "frontendVersion": "1.28.8",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}
