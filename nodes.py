@@ -118,8 +118,8 @@ def load_models_api(checkpoint_path, config_path, device, fp16: bool):
     Returns model_bundle:
       (model, semantic_fn, f0_fn, vocoder_fn, campplus_model, to_mel, mel_fn_args, config)
     """
-    print(f"[YingMusicSVC] load checkpoint: {checkpoint_path}")
-    print(f"[YingMusicSVC] load config: {config_path}")
+    #print(f"[YingMusicSVC] load checkpoint: {checkpoint_path}")
+    #print(f"[YingMusicSVC] load config: {config_path}")
 
     config = yaml.safe_load(open(config_path, "r"))
     model_params = recursive_munch(config["model_params"])
@@ -340,7 +340,7 @@ def run_vc(
             forch_pitch_shift=forch_pitch_shift,
         )
 
-        print(f"[YingMusicSVC] automatic pitch shift = {pitch_shift} semitones")
+        #print(f"[YingMusicSVC] automatic pitch shift = {pitch_shift} semitones")
     else:
         F0_ori = None
         shifted_f0_alt = None
@@ -423,7 +423,7 @@ def run_vc(
 
     time_vc_end = time.time()
     rtf = (time_vc_end - time_vc_start) / out_wave.size(-1) * sr
-    print(f"[YingMusicSVC] RTF={rtf:.4f}")
+    #print(f"[YingMusicSVC] RTF={rtf:.4f}")
 
     return out_wave, sr, float(pitch_shift), rtf
 
@@ -458,7 +458,7 @@ class YingMusicSVC_LoadModels:
         #cfg_path = folder_paths.get_full_path("configs", config)
         ckpt_path = str(models_dir / "YingMusic-SVC-full.pt")
         cfg_path = folder_paths.get_full_path("configs", "yingmusic-svc.yaml")
-        print(f"--> ckpt_path: {ckpt_path}, cfg_path: {cfg_path}")
+        #print(f"--> ckpt_path: {ckpt_path}, cfg_path: {cfg_path}")
 
         fp16 = _str2bool(fp16)
         if device == "cuda":
@@ -579,7 +579,7 @@ class YingMusicSVC_VoiceConvert:
             os.makedirs(out_dir, exist_ok=True)
             out_path = os.path.join(out_dir, f"vc_{pitch_shift:.2f}.{ts}.wav")
             torchaudio.save(out_path, out_wave.cpu(), out_sr)
-            print(f"[YingMusicSVC] saved: {out_path}")
+            #print(f"[YingMusicSVC] saved: {out_path}")
 
             if instrumental_audio is not None: # instrumental_audio is not None
                 acc_path = os.path.join(out_dir, f"instrumental.{ts}.wav")
@@ -588,7 +588,7 @@ class YingMusicSVC_VoiceConvert:
 
                 try:
                     echo_then_reverb_save(out_path, out2_path, acc_path)
-                    print(f"[YingMusicSVC] instrumental saved: {out2_path}")
+                    #print(f"[YingMusicSVC] instrumental saved: {out2_path}")
                 except Exception as e:
                     print(f"[YingMusicSVC] instrumental post failed: {e}")
 
@@ -622,7 +622,7 @@ class YingMusicSVC_AudioSeparator:
 
     def run(self, audio, model_name):
         waveform = audio["waveform"]
-        print("waveform shape:", audio["waveform"].shape)
+        #print("waveform shape:", audio["waveform"].shape)
 
         if waveform.ndim == 2:            # [C, T] -> [1, C, T]
             waveform = waveform.unsqueeze(0)
