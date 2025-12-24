@@ -13,7 +13,8 @@ git clone https://github.com/yourusername/ComfyUI_YingMusic-SVC custom_nodes/Com
 # cd custom_nodes/ComfyUI_YingMusic-SVC
 # git mv requirements.txt requirements.txt.bk
 # git mv README.md README.md.bk
-# awk -F "[ =<>]" '$1=="torch" || $1=="torchvision" || $1=="torchaudio"{next} {print $1} END{print "\ndemucs"}' requirements.txt.bk > requirements.txt
+# awk -F "[ =<>]" '$1=="torch" || $1=="torchvision" || $1=="torchaudio"{next} {print $1} \
+#   END{print "\ndemucs\nrequests"}' requirements.txt.bk > requirements.txt
 # ls -1 README.md __init__.py nodes.py
 ```
 

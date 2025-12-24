@@ -26,3 +26,4 @@ beartype
 rotary_embedding_torch
 
 demucs
+requests

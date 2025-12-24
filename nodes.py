@@ -1,9 +1,10 @@
-import os, time, argparse, warnings, json
+import os, time, argparse, warnings, json, io
 warnings.simplefilter("ignore")
 from pathlib import Path
 
-import yaml
+import yaml, requests
 import numpy as np
+import soundfile as sf
 import torch, torchaudio
 from demucs.pretrained import get_model
 from demucs.apply import apply_model
@@ -482,6 +483,50 @@ class YingMusicSVC_LoadModels:
         return (bundle, metrics)
 
 
+class YingMusicSVC_AudioFromURL:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                #"checkpoint": (folder_paths.get_filename_list("checkpoints"), {"default": "YingMusic-SVC-full.pt"}),
+                #"config": (folder_paths.get_filename_list("configs"), {"default": "yingmusic-svc.yaml"}),
+                "url": ("STRING",),
+            },
+            "optional": {
+                "timeout_sec": ("INT", {"default": 10}),
+                "max_seconds": ("FLOAT", {"default": 0}),
+            }
+        }
+
+    RETURN_TYPES = ("AUDIO",)
+    RETURN_NAMES = ("audio",)
+    FUNCTION = "load"
+    CATEGORY = "Audio/SVC"
+
+    #def load(self, checkpoint, config, device, fp16):
+    def load(self, url, timeout_sec=10, max_seconds=0.0):
+        r = requests.get(url, timeout=timeout_sec) # headers=headers
+        r.raise_for_status()
+        data = io.BytesIO(r.content)
+
+        wav, sr = sf.read(data, dtype="float32", always_2d=True)
+        if max_seconds and max_seconds > 0:
+            max_samples = int(round(max_seconds * sr))
+            if max_samples < 1:
+                raise ValueError(f"max_seconds too small -> max_samples={max_samples}")
+
+            cur_samples = wav.shape[0]
+
+            if cur_samples > max_samples: # 截断
+                wav = wav[:max_samples, :]
+
+        wav = wav.T  # (C, T)
+        audio = torch.from_numpy(wav).unsqueeze(0)  # (1, C, T)
+
+        audio_dict = { "waveform": audio, "sample_rate": int(sr) }
+        return (audio_dict,)
+
+
 class YingMusicSVC_VoiceConvert:
     @classmethod
     def INPUT_TYPES(cls):
@@ -665,10 +710,12 @@ NODE_CLASS_MAPPINGS = {
     "YingMusicSVC_LoadModels": YingMusicSVC_LoadModels,
     "YingMusicSVC_VoiceConvert": YingMusicSVC_VoiceConvert,
     "YingMusicSVC_AudioSeparator": YingMusicSVC_AudioSeparator,
+    "YingMusicSVC_AudioFromURL": YingMusicSVC_AudioFromURL,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "YingMusicSVC_LoadModels": "LoadModels",
     "YingMusicSVC_VoiceConvert": "VoiceConvert",
     "YingMusicSVC_AudioSeparator": "AudioSeparator",
+    "YingMusicSVC_AudioFromURL": "AudioFromURL",
 }
